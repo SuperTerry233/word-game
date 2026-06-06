@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Quest - 背单词小游戏</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">WORD QUEST</p>
+        <h1>背单词小游戏</h1>
+      </div>
+      <button id="sound-toggle" class="icon-button" type="button" aria-pressed="true">
+        <span aria-hidden="true">♪</span>
+        <span id="sound-label">语音开启</span>
+      </button>
+    </header>
+
+    <section id="menu-screen" class="screen active">
+      <div class="intro">
+        <p class="intro-kicker">Choose your challenge</p>
+        <h2>选择今天的练习</h2>
+        <p>先多选单词表并确定考察范围，再选择练习模式。</p>
+      </div>
+
+      <section class="library-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">WORD LISTS</p>
+            <h3>单词表</h3>
+          </div>
+          <div class="library-actions">
+            <button id="select-all-button" class="small-button" type="button">全选</button>
+            <button id="clear-all-button" class="small-button" type="button">清空</button>
+          </div>
+        </div>
+        <div id="word-list-options" class="word-list-options"></div>
+
+        <div class="range-grid">
+          <label>
+            <span>从哪个单词开始</span>
+            <select id="range-start"></select>
+          </label>
+          <label>
+            <span>到哪个单词结束</span>
+            <select id="range-end"></select>
+          </label>
+        </div>
+        <p id="selection-summary" class="selection-summary"></p>
+      </section>
+
+      <div class="mode-grid">
+        <button class="mode-card mode-blue" data-mode="en-to-zh" type="button">
+          <span class="mode-number">01</span>
+          <strong>英译中</strong>
+          <span>看英文，说中文</span>
+        </button>
+        <button class="mode-card mode-yellow" data-mode="zh-to-en" type="button">
+          <span class="mode-number">02</span>
+          <strong>中译英</strong>
+          <span>看中文，说英文</span>
+        </button>
+        <button class="mode-card mode-coral" data-mode="mixed" type="button">
+          <span class="mode-number">03</span>
+          <strong>混合挑战</strong>
+          <span>中英文随机出现</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="game-screen" class="screen">
+      <div class="game-meta">
+        <button id="back-button" class="text-button" type="button">← 返回设置</button>
+        <div class="progress-wrap" aria-label="游戏进度">
+          <span id="progress-text">1 / 1</span>
+          <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+        </div>
+        <span id="mode-label" class="mode-label"></span>
+      </div>
+
+      <button id="word-card" class="word-card" type="button">
+        <span id="direction-label" class="direction-label"></span>
+        <span id="prompt-text" class="prompt-text"></span>
+        <span id="answer-text" class="answer-text"></span>
+        <span id="hint-text" class="hint-text">想好后，点击卡片查看答案</span>
+      </button>
+      <div class="game-actions">
+        <button id="speak-button" class="speak-button" type="button">♪ 再读一次</button>
+      </div>
+    </section>
+
+    <section id="finish-screen" class="screen finish-screen">
+      <p class="finish-star">★</p>
+      <p class="eyebrow">ROUND COMPLETE</p>
+      <h2>Congratulations!</h2>
+      <p>You finished every word. Great job!</p>
+      <button id="restart-button" class="primary-button" type="button">再玩一轮</button>
+    </section>
+  </main>
+
+  <script src="words.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
