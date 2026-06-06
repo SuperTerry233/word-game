@@ -48,6 +48,35 @@ function escapeHtml(value) {
   return node.innerHTML;
 }
 
+function cleanGrammarLabels(value) {
+  return String(value || "")
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(/\b(?:SYN|OPP)\b\s+[A-Za-z ,/'-]+/gi, "")
+    .replace(/\b(?:sth|sb|somebody|something)\b/gi, "")
+    .replace(/\b(?:usually|often|especially)\s+(?:sing\.?|pl\.?|passive)\b/gi, "")
+    .replace(/\b(?:sing\.?|pl\.?|U|C|I|T|BrE|NAmE)\b/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isInvalidHeadword(word) {
+  return /(?:SYN|OPP|sth|sb|yourself|somebody|something)/i.test(word)
+    || /^(?:linking|not before|usually before|not usually before|only before|before noun|after noun)$/i.test(word)
+    || /^(?:U|C|I|T|sing|pl|BrE|NAmE)$/i.test(word);
+}
+
+function sanitizeWord(item) {
+  const word = String(item.word || "").trim();
+  if (!word || isInvalidHeadword(word)) return null;
+  const meanings = (item.meanings || [])
+    .map(({ pos, meaning }) => ({
+      pos: cleanGrammarLabels(pos),
+      meaning: cleanGrammarLabels(meaning)
+    }))
+    .filter(({ pos, meaning }) => pos && meaning && /[\u4e00-\u9fff]/.test(meaning));
+  return meanings.length ? { word, meanings } : null;
+}
+
 function shuffle(items) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i -= 1) {
@@ -73,12 +102,14 @@ function mergeSelectedWords() {
 
   WORD_LISTS.filter((list) => selected.has(list.id)).forEach((list) => {
     list.words.forEach((item) => {
-      const key = item.word.toLowerCase();
+      const cleanedItem = sanitizeWord(item);
+      if (!cleanedItem) return;
+      const key = cleanedItem.word.toLowerCase();
       if (!merged.has(key)) {
-        merged.set(key, { word: item.word, meanings: [] });
+        merged.set(key, { word: cleanedItem.word, meanings: [] });
       }
       const target = merged.get(key);
-      item.meanings.forEach((meaning) => {
+      cleanedItem.meanings.forEach((meaning) => {
         const exists = target.meanings.some((entry) => entry.pos === meaning.pos && entry.meaning === meaning.meaning);
         if (!exists) target.meanings.push(meaning);
       });

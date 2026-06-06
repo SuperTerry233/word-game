@@ -41,7 +41,8 @@ function Clean-Meaning([string]$Text) {
   $value = $value -replace "(?i)\b(?:SYN|OPP)\b\s+[A-Za-z ,/'-]+", ""
   $value = $value -replace "(?i)\b(?:sb|sth|somebody|something)\b", ""
   $value = $value -replace "(?i)\b(?:usually|often|especially)\s+(?:sing\.?|pl\.?|passive)\b", ""
-  $value = $value -replace "(?i)\b(?:sing\.?|pl\.?|U|C|I|T)\b", ""
+  $value = $value -replace "(?i)\b(?:sing\.?|pl\.?|U|C|I|T|BrE|NAmE|formal|informal|literary)\b", ""
+  $value = $value -replace "(?i)(?:^|\s)(?:\+?\s*adv\.?\s*/\s*prep\.?|linking verb|usually before noun|not usually before noun|only before noun)(?:\s|$)", " "
   $value = $value -replace "~.*$", ""
   $value = $value -replace "\s+", " "
   return $value.Trim(" ", [char]0x3000, [char]0xFF1B, ";", [char]0xFF5C, "|")
@@ -51,7 +52,9 @@ function Add-Entry($Map, [string]$Word, [string]$Pos, [string]$Meaning) {
   $cleanWord = ($Word -replace "^\*", "" -replace "\s+", " ").Trim([char[]]@(" ", [char]0x3000, "(", ")"))
   $cleanMeaning = Clean-Meaning $Meaning
   if ($cleanWord.Length -lt 2 -or $cleanMeaning -notmatch "[\u4e00-\u9fff]") { return }
-  if ($cleanWord -match "(?i)(?:^|\s)(?:SYN|OPP|Unit|No Entry|sb|sth|yourself|somebody|something)(?:\s|$)") { return }
+  if ($cleanWord -match "(?i)(SYN|OPP|sth|sb|yourself|somebody|something)") { return }
+  if ($cleanWord -match "^(?i:Unit|No Entry|linking|not before|usually before|not usually before|only before|before noun|after noun)$") { return }
+  if ($cleanWord -match "^(?i:U|C|I|T|sing|pl|BrE|NAmE)$") { return }
 
   $key = $cleanWord.ToLowerInvariant()
   if (-not $Map.Contains($key)) {
@@ -162,6 +165,20 @@ try {
   }
 } finally {
   if ($word) { $word.Quit() }
+}
+
+$forbiddenPattern = "(?i)(OPP|SYN|sth|\bsb\b|yourself|somebody|something|not before|usually before|only before|linking verb|\[U\]|\[C\]|usually sing|usually pl)"
+$invalidEntries = [System.Collections.ArrayList]@()
+foreach ($list in $lists) {
+  foreach ($item in $list.words) {
+    $combined = $item.word + " " + (($item.meanings | ForEach-Object { $_.pos + " " + $_.meaning }) -join " ")
+    if ($combined -match $forbiddenPattern) {
+      [void]$invalidEntries.Add($list.name + ": " + $item.word)
+    }
+  }
+}
+if ($invalidEntries.Count -gt 0) {
+  throw "Blocked suspicious entries before writing words.js: $($invalidEntries -join ', ')"
 }
 
 $pendingFile = Join-Path $PSScriptRoot "ocr_pending.txt"
