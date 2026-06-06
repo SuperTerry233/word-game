@@ -379,9 +379,11 @@ h1 {
 
 .prompt-word,
 .answer-word {
+  max-width: 100%;
   overflow-wrap: normal;
-  word-break: keep-all;
+  word-break: normal;
   hyphens: none;
+  white-space: nowrap;
 }
 
 .word-size-md .prompt-word {

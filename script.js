@@ -200,6 +200,38 @@ function resetWordSizeClasses() {
   elements.answerText.classList.remove("word-size-normal", "word-size-md", "word-size-lg", "word-size-xl");
 }
 
+function fitEnglishWord(selector) {
+  const wordElement = document.querySelector(selector);
+  if (!wordElement) return;
+
+  wordElement.style.fontSize = "";
+  wordElement.style.whiteSpace = "nowrap";
+  wordElement.style.width = "max-content";
+  wordElement.style.maxWidth = "none";
+
+  const cardWidth = elements.wordCard.clientWidth;
+  const availableWidth = Math.max(cardWidth - 80, 180);
+  let fontSize = Number.parseFloat(window.getComputedStyle(wordElement).fontSize);
+
+  while (wordElement.scrollWidth > availableWidth && fontSize > 24) {
+    fontSize -= 2;
+    wordElement.style.fontSize = `${fontSize}px`;
+  }
+
+  wordElement.style.width = "";
+  wordElement.style.maxWidth = "100%";
+}
+
+function fitCurrentEnglishWord() {
+  window.requestAnimationFrame(() => {
+    if (state.direction === "en-to-zh") {
+      fitEnglishWord(".prompt-word");
+    } else if (state.revealed) {
+      fitEnglishWord(".answer-word");
+    }
+  });
+}
+
 function chooseDirection() {
   return state.mode === "mixed" ? (Math.random() < 0.5 ? "en-to-zh" : "zh-to-en") : state.mode;
 }
@@ -237,6 +269,7 @@ function renderWord() {
     elements.answerText.innerHTML = formatMeanings(item);
     elements.hintText.textContent = "想好后，点击卡片查看词性和中文释义";
     elements.speakButton.disabled = false;
+    fitCurrentEnglishWord();
     speakCurrentWord();
   } else {
     elements.directionLabel.textContent = "中文 → ENGLISH";
@@ -254,6 +287,7 @@ function revealAnswer() {
   elements.answerText.classList.add("visible");
   elements.speakButton.disabled = false;
   elements.hintText.textContent = "再次点击卡片，进入下一个单词";
+  fitCurrentEnglishWord();
   speakCurrentWord();
 }
 
@@ -306,5 +340,7 @@ elements.soundToggle.addEventListener("click", () => {
   elements.soundLabel.textContent = state.soundEnabled ? "语音开启" : "语音关闭";
   if (!state.soundEnabled) stopSpeech();
 });
+
+window.addEventListener("resize", fitCurrentEnglishWord);
 
 renderLibraryOptions();
