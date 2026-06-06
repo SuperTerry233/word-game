@@ -338,7 +338,7 @@ h1 {
 .word-card {
   position: relative;
   display: flex;
-  width: min(760px, 100%);
+  width: min(900px, 100%);
   min-height: 400px;
   margin: 0 auto;
   flex-direction: column;
@@ -363,7 +363,6 @@ h1 {
 
 .prompt-text {
   max-width: 100%;
-  overflow-wrap: anywhere;
   font-size: clamp(3rem, 10vw, 6.8rem);
   font-weight: 900;
   line-height: 1.05;
@@ -376,6 +375,37 @@ h1 {
 .prompt-word,
 .prompt-pos {
   display: block;
+}
+
+.prompt-word,
+.answer-word {
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
+}
+
+.word-size-md .prompt-word {
+  font-size: 0.82em;
+}
+
+.word-size-lg .prompt-word {
+  font-size: 0.68em;
+}
+
+.word-size-xl .prompt-word {
+  font-size: 0.56em;
+}
+
+.answer-text.word-size-md .answer-word {
+  font-size: clamp(1.9rem, 6vw, 3.8rem);
+}
+
+.answer-text.word-size-lg .answer-word {
+  font-size: clamp(1.65rem, 5vw, 3.2rem);
+}
+
+.answer-text.word-size-xl .answer-word {
+  font-size: clamp(1.4rem, 4.3vw, 2.7rem);
 }
 
 .prompt-pos {
@@ -526,5 +556,18 @@ h1 {
 
   .word-card {
     min-height: 360px;
+    padding-inline: 18px;
+  }
+
+  .word-size-md .prompt-word {
+    font-size: 0.65em;
+  }
+
+  .word-size-lg .prompt-word {
+    font-size: 0.52em;
+  }
+
+  .word-size-xl .prompt-word {
+    font-size: 0.4em;
   }
 }

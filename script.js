@@ -187,6 +187,19 @@ function formatPartsOfSpeech(item) {
   return [...new Set(item.meanings.map(({ pos }) => pos))].join(" / ");
 }
 
+function wordSizeClass(word) {
+  const longestPart = String(word).split(/\s+/).reduce((max, part) => Math.max(max, part.length), 0);
+  if (longestPart >= 15) return "word-size-xl";
+  if (longestPart >= 12) return "word-size-lg";
+  if (longestPart >= 9) return "word-size-md";
+  return "word-size-normal";
+}
+
+function resetWordSizeClasses() {
+  elements.promptText.classList.remove("word-size-normal", "word-size-md", "word-size-lg", "word-size-xl");
+  elements.answerText.classList.remove("word-size-normal", "word-size-md", "word-size-lg", "word-size-xl");
+}
+
 function chooseDirection() {
   return state.mode === "mixed" ? (Math.random() < 0.5 ? "en-to-zh" : "zh-to-en") : state.mode;
 }
@@ -214,11 +227,13 @@ function renderWord() {
   elements.progressText.textContent = `${state.index + 1} / ${state.deck.length}`;
   elements.progressBar.style.width = `${((state.index + 1) / state.deck.length) * 100}%`;
   elements.answerText.classList.remove("visible");
+  resetWordSizeClasses();
 
   if (state.direction === "en-to-zh") {
     elements.directionLabel.textContent = "ENGLISH → 中文";
     elements.promptText.innerHTML = `<span class="prompt-word">${escapeHtml(item.word)}</span><span class="prompt-pos">${escapeHtml(formatPartsOfSpeech(item))}</span>`;
     elements.promptText.classList.remove("chinese");
+    elements.promptText.classList.add(wordSizeClass(item.word));
     elements.answerText.innerHTML = formatMeanings(item);
     elements.hintText.textContent = "想好后，点击卡片查看词性和中文释义";
     elements.speakButton.disabled = false;
@@ -228,6 +243,7 @@ function renderWord() {
     elements.promptText.innerHTML = formatMeanings(item);
     elements.promptText.classList.add("chinese");
     elements.answerText.innerHTML = `<span class="answer-word">${escapeHtml(item.word)}</span><span class="answer-pos">${escapeHtml(formatPartsOfSpeech(item))}</span>`;
+    elements.answerText.classList.add(wordSizeClass(item.word));
     elements.hintText.textContent = "想好后，点击卡片查看英文和词性";
     elements.speakButton.disabled = true;
   }
